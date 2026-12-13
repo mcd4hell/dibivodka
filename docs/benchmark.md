@@ -5,13 +5,15 @@ DibiVodka to the corresponding upstream VODKA commit with the same graphics
 settings first. Test the Radeon preset in a separate run. Record cold startup
 and warmed gameplay separately. Keep frame generation off for both.
 
-1. Close unrelated apps and note available RAM. Keep the pagefile system-managed.
+1. From the source checkout, record Windows memory usage before launching the game with
+   `./scripts/measure-memory.ps1 -SystemOnly -Seconds 30 -CsvPath ./windows-before-game.csv`.
+   Close unrelated apps beforehand and keep the pagefile system-managed.
 2. Load the same save and follow a two-minute city route with identical camera
    and movement. Repeat three times per build. Keep each build's warmed cache.
 3. While the game runs, find its process ID with
    `Get-Process vodka | Select-Object Id, Path`. Record the route with
-   `.scriptsmeasure-memory.ps1 -ProcessId <id> -Seconds 120 -CsvPath .dibivodka-city.csv`.
-   Use a different output path for every run.
+   `./scripts/measure-memory.ps1 -ProcessId 1234 -Seconds 120 -CsvPath ./dibivodka-city.csv`.
+   Replace 1234 with the reported process ID. Use a different output path for every run.
 4. Record the runtime's average FPS, P99 frame-time readings, cold startup time,
    rendering defects and crashes along with the memory CSV. The CSV includes
    the Windows paging rate, available RAM and the game's private working set

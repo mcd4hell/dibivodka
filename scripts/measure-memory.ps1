@@ -1,8 +1,11 @@
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName = 'Process')]
 param(
-    [Parameter(Mandatory)]
+    [Parameter(Mandatory, ParameterSetName = 'Process')]
     [ValidateRange(1, 2147483647)]
     [int]$ProcessId,
+
+    [Parameter(Mandatory, ParameterSetName = 'System')]
+    [switch]$SystemOnly,
 
     [ValidateRange(1, 3600)]
     [int]$Seconds = 120,
@@ -12,8 +15,12 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$target = Get-Process -Id $ProcessId
-$startedAt = $target.StartTime
+$target = $null
+$startedAt = $null
+if (!$SystemOnly) {
+    $target = Get-Process -Id $ProcessId
+    $startedAt = $target.StartTime
+}
 $outputPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($CsvPath)
 if (Test-Path -LiteralPath $outputPath) {
     throw 'The CSV already exists. Choose a new path for this run.'
@@ -21,33 +28,57 @@ if (Test-Path -LiteralPath $outputPath) {
 
 $rows = [System.Collections.Generic.List[object]]::new()
 $timer = [System.Diagnostics.Stopwatch]::StartNew()
-for ($second = 0; $second -lt $Seconds; $second++) {
-    $delay = $second * 1000 - $timer.ElapsedMilliseconds
+$nextSample = 0
+while ($nextSample -lt $Seconds) {
+    $delay = $nextSample * 1000 - $timer.ElapsedMilliseconds
     if ($delay -gt 0) { Start-Sleep -Milliseconds $delay }
+    if ($timer.Elapsed.TotalSeconds -ge $Seconds) { break }
 
-    $process = Get-CimInstance Win32_PerfFormattedData_PerfProc_Process -Filter "IDProcess=$ProcessId"
-    $current = Get-Process -Id $ProcessId -ErrorAction SilentlyContinue
-    if (!$current -or $current.StartTime -ne $startedAt) { break }
-    if (!$process) { continue }
-    $memory = Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory
-    $rows.Add([pscustomobject]@{
-        ElapsedSeconds       = [math]::Round($timer.Elapsed.TotalSeconds, 2)
-        PrivateWorkingSetMiB = [math]::Round($process.WorkingSetPrivate / 1MB, 1)
-        PrivateCommitMiB     = [math]::Round($process.PrivateBytes / 1MB, 1)
-        AvailableRamMiB      = $memory.AvailableMBytes
-        CommitHeadroomMiB    = [math]::Round(($memory.CommitLimit - $memory.CommittedBytes) / 1MB, 1)
-        PagesInputPerSecond  = $memory.PagesInputPersec
-    })
+    $process = $null
+    if ($target) {
+        $process = Get-CimInstance Win32_PerfFormattedData_PerfProc_Process -Filter "IDProcess=$ProcessId"
+        $current = Get-Process -Id $ProcessId -ErrorAction SilentlyContinue
+        if (!$current -or $current.StartTime -ne $startedAt) { break }
+    }
+
+    if ($SystemOnly -or $process) {
+        $memory = Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory
+        $rows.Add([pscustomobject]@{
+            ElapsedSeconds       = [math]::Round($timer.Elapsed.TotalSeconds, 2)
+            PrivateWorkingSetMiB = if ($process) { [math]::Round($process.WorkingSetPrivate / 1MB, 1) }
+            PrivateCommitMiB     = if ($process) { [math]::Round($process.PrivateBytes / 1MB, 1) }
+            AvailableRamMiB      = $memory.AvailableMBytes
+            CommitHeadroomMiB    = [math]::Round(($memory.CommitLimit - $memory.CommittedBytes) / 1MB, 1)
+            PagesInputPerSecond  = $memory.PagesInputPersec
+        })
+    }
+
+    # A slow counter query may miss a sample. Resume at the next time slot.
+    $nextSample = [math]::Max($nextSample + 1, [math]::Ceiling($timer.Elapsed.TotalSeconds))
 }
 
-if (!$rows.Count) { throw 'No samples were collected for that process.' }
-$rows | Export-Csv -LiteralPath $outputPath -NoTypeInformation -NoClobber -Encoding UTF8
-[pscustomobject]@{
-    Process              = $target.ProcessName
-    Samples              = $rows.Count
-    ElapsedSeconds       = [math]::Round($timer.Elapsed.TotalSeconds, 1)
-    PeakPrivateRamMiB    = ($rows | Measure-Object PrivateWorkingSetMiB -Maximum).Maximum
-    PeakPrivateCommitMiB = ($rows | Measure-Object PrivateCommitMiB -Maximum).Maximum
-    MinAvailableRamMiB   = ($rows | Measure-Object AvailableRamMiB -Minimum).Minimum
-    Csv                  = $outputPath
+if (!$rows.Count) { throw 'No memory samples were collected.' }
+$csvOptions = @{
+    LiteralPath = $outputPath
+    NoClobber = $true
+    Encoding = 'UTF8'
 }
+if ($PSVersionTable.PSVersion.Major -lt 6) { $csvOptions.NoTypeInformation = $true }
+$rows | Export-Csv @csvOptions
+$sortedRam = @($rows.AvailableRamMiB | Sort-Object)
+$midLow = [int][math]::Floor(($rows.Count - 1) / 2)
+$midHigh = [int][math]::Floor($rows.Count / 2)
+$summary = [ordered]@{
+    Scope                  = if ($target) { $target.ProcessName } else { 'System' }
+    Samples                = $rows.Count
+    ElapsedSeconds         = [math]::Round($timer.Elapsed.TotalSeconds, 1)
+    MinAvailableRamMiB     = ($rows | Measure-Object AvailableRamMiB -Minimum).Minimum
+    MedianAvailableRamMiB  = ($sortedRam[$midLow] + $sortedRam[$midHigh]) / 2
+    PeakPagesInputPerSecond = ($rows | Measure-Object PagesInputPerSecond -Maximum).Maximum
+    Csv                    = $outputPath
+}
+if ($target) {
+    $summary.PeakPrivateRamMiB = ($rows | Measure-Object PrivateWorkingSetMiB -Maximum).Maximum
+    $summary.PeakPrivateCommitMiB = ($rows | Measure-Object PrivateCommitMiB -Maximum).Maximum
+}
+[pscustomobject]$summary
