@@ -1,5 +1,7 @@
 # DibiVodka
 
+[Türkçe başlangıç kılavuzu](README.tr.md)
+
 **DibiVodka** is a community fork of [VODKA by skuza-oss](https://github.com/skuza-oss/vodka), a Windows x64 Xbox Series compatibility layer. This fork focuses on lower system RAM usage, Radeon presets and performance measurements that can be reproduced on the same hardware.
 
 - [DibiVodka source and issues](https://github.com/mcd4hell/dibivodka)
