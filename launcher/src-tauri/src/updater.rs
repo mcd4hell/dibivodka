@@ -498,31 +498,21 @@ pub fn begin_close() -> bool {
     CLOSE_GATE.begin_close()
 }
 
-/// Resolve the selected tag again. Only the official release hosts determine what to install.
+/// Resolve the selected tag again. Only DibiVodka releases determine what to install.
 pub fn install_and_restart(app: &AppHandle, base: &Path, core_exe: &Path, version: Option<&str>) -> Result<UpdateInfo> {
     let info = match version {
         Some(tag) => history::rollback(tag)?,
         None => check()?,
     };
     if version.is_none() && !info.update_available {
-        bail!("VODKA v{} is already up to date", info.current_version);
+        bail!("DibiVodka v{} is already up to date", info.current_version);
     }
 
     let current_exe = std::env::current_exe().context("Locating current launcher executable")?;
-    let install_dir = if version.is_some() {
-        install::rollback_root(base, &current_exe, core_exe)?
-    } else if !core_exe.as_os_str().is_empty() {
-        core_exe
-            .parent()
-            .map(Path::to_owned)
-            .or_else(|| current_exe.parent().map(Path::to_owned))
-            .context("Could not determine VODKA install directory")?
-    } else {
-        current_exe
-            .parent()
-            .map(Path::to_owned)
-            .context("Could not determine VODKA install directory")?
-    };
+    let install_dir = install::adjacent_installation_root(&current_exe, core_exe)?;
+    if version.is_some() {
+        install::rollback_root(base, &current_exe, core_exe)?;
+    }
 
     let client = http_client(Duration::from_secs(300))?;
     let temp = download_verified_zip(app, &client, &info, &install_dir)?;
@@ -545,7 +535,7 @@ pub fn install_and_restart(app: &AppHandle, base: &Path, core_exe: &Path, versio
         emit_progress(
             app,
             "restarting",
-            format!("Installed v{} - restarting VODKA...", info.latest_version),
+            format!("Installed v{} - restarting DibiVodka...", info.latest_version),
             0,
             None,
         );

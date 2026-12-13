@@ -1,0 +1,33 @@
+name: DibiVodka portable build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    runs-on: windows-2025
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pnpm
+        run: npm install --global pnpm@11.21.0
+      - name: Build portable Windows package from source
+        run: .\scripts\build-release.ps1 -SkipInstaller
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dibivodka-windows-test-build
+          path: |
+            dist/dibivodka-win64.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error

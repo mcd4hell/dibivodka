@@ -1278,6 +1278,15 @@ function renderXessBannerOnPlay(): string {
     </div>`
 }
 
+function renderRadeonProfileButton(): string {
+  if (vendor(hardware) !== 'amd') return ''
+  const profile = radeon30(hardware?.vramBytes ?? null, settingValue('texture_detail'))
+  const detail = profile.texture_detail === '2 levels down' ? '−2' : '−1'
+  return `<button type="button" class="btn sm" data-action="radeon-30"
+    title="Series S · FSR ${tx('Balanced')} · ${tx('Texture Detail')} ${detail} · ${tx('Frame generation')} ${tx('Off')}"
+    ${process?.active || !config.paths.dataDir ? 'disabled' : ''}>${tx('Apply Radeon 30 FPS Profile')}</button>`
+}
+
 function renderQuickGraphicsInner(): string {
   const up = settingValue('upscaler')
   const fg = settingValue('frame_generation')
@@ -1328,6 +1337,7 @@ function renderQuickGraphicsInner(): string {
         renderSegmentedHtml('setting', 'frame_rate', settingValue('frame_rate'), segmentedTitleControls.frame_rate),
       )}
     </div>
+    ${vendor(hardware) === 'amd' ? `<div class="quick-profile">${renderRadeonProfileButton()}</div>` : ''}
     ${renderXessBannerOnPlay()}
     ${renderMfgBannerOnPlay()}`
 }
@@ -1691,8 +1701,6 @@ function renderUpscalingCallout(): string {
   const stack = dlssFgStackState()
 
   if (!nvidia) {
-    const profile = vendor(hardware) === 'amd' ? radeon30(hardware?.vramBytes ?? null, settingValue('texture_detail')) : null
-    const detail = profile?.texture_detail === '2 levels down' ? '−2' : '−1'
     return `
       <div class="callout" role="note">
         <div class="callout-body">
@@ -1702,9 +1710,7 @@ function renderUpscalingCallout(): string {
           </p>
         </div>
         <div class="callout-actions">
-          ${profile ? `<button type="button" class="btn sm" data-action="radeon-30"
-            title="Series S · FSR ${tx('Balanced')} · ${tx('Texture Detail')} ${detail} · ${tx('Frame generation')} ${tx('Off')}"
-            ${process?.active || !config.paths.dataDir ? 'disabled' : ''}>${tx('Apply Radeon 30 FPS Profile')}</button>` : ''}
+          ${renderRadeonProfileButton()}
           <button type="button" class="btn sm primary" data-action="apply-best-preset">${tx('Apply FSR 2× Setup')}</button>
         </div>
       </div>`

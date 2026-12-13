@@ -27,6 +27,11 @@ The original VODKA maintains its [Fluxer server](https://fluxer.gg/KWtkSeP9) and
 
 ## Quick start
 
+Use a [Windows test build](https://github.com/mcd4hell/dibivodka/actions/workflows/portable.yml) from a successful DibiVodka run, or [build from source](#build-from-source). Keep your DibiVodka and upstream VODKA installations in separate folders. The executable names remain compatible with the existing tools.
+
+### Windows releases
+
+
 For a per-user Windows installation, download `DibiVodka-Setup.exe` and `SHA256SUMS.txt` from the same release. Compare the installer hash using `Get-FileHash -Algorithm SHA256 .\DibiVodka-Setup.exe` before running it. Choose a dedicated DibiVodka folder.
 
 For a portable installation, download `dibivodka-win64.zip` and `SHA256SUMS.txt` from the same release. Compare the listed hash with the output of `Get-FileHash -Algorithm SHA256 .\dibivodka-win64.zip`, then extract the ZIP to a writable folder outside your game directory.

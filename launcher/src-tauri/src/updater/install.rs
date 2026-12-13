@@ -409,6 +409,21 @@ impl<'a> Journal<'a> {
 // Older packages always install vodka.exe. With a custom runner name they
 // would leave the configured runtime unchanged and downgrade only the launcher.
 // Read the saved path without Config::load, which may migrate and rewrite it.
+/// Updates belong beside the running launcher, even when Play uses an
+/// explicitly selected runtime elsewhere.
+pub(super) fn adjacent_installation_root(current: &Path, selected: &Path) -> Result<PathBuf> {
+    let root = current.parent().context("Missing DibiVodka installation folder")?;
+    if !selected.as_os_str().is_empty() {
+        let bundled = root.join("vodka.exe").canonicalize()
+            .context("Keep the DibiVodka runtime beside its launcher before updating")?;
+        ensure!(
+            selected.canonicalize()? == bundled,
+            "Select the DibiVodka runtime next to this launcher before updating"
+        );
+    }
+    Ok(root.to_owned())
+}
+
 pub(super) fn rollback_root(base: &Path, current: &Path, selected: &Path) -> Result<PathBuf> {
     let core = if selected.as_os_str().is_empty() {
         current.with_file_name("vodka.exe")
@@ -520,6 +535,23 @@ mod tests {
             launcher: Some(b"new launcher".to_vec()),
             vodka: true,
         }
+    }
+
+    #[test]
+    fn updates_use_only_the_runtime_beside_the_launcher() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let current = root.join("vodka-launcher.exe");
+        let bundled = root.join("vodka.exe");
+        let external = root.join("upstream");
+        fs::create_dir(&external).unwrap();
+        let external = external.join("vodka.exe");
+        for file in [&bundled, &external] {
+            fs::write(file, b"fixture").unwrap();
+        }
+        assert_eq!(adjacent_installation_root(&current, Path::new("")).unwrap(), root);
+        assert_eq!(adjacent_installation_root(&current, &bundled).unwrap(), root);
+        assert!(adjacent_installation_root(&current, &external).is_err());
     }
 
     #[test]
