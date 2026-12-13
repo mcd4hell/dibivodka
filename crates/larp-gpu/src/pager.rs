@@ -500,7 +500,7 @@ struct State {
     /// What is handed out, by the allocator's own count: blocks of chunks
     /// (their chunks' bytes rounded to 64 KiB), small pages (64 KiB each).
     counted: u64,
-    /// Pages kept committed after being given back (`LARP_ARENA_KEEP`, default 256 MB):
+    /// Pages kept committed after being given back (`LARP_ARENA_KEEP`):
     /// one bit per arena page, plus the total kept page count.
     kept_bits: Vec<u64>,
     kept: u32,
@@ -508,14 +508,16 @@ struct State {
 
 /// Up to this many arena pages given back stay committed instead of being
 /// decommitted (`VirtualFree`) and re-committed on the next allocation.
-/// Default 256 MB; set `LARP_ARENA_KEEP=0` to disable.
+/// Retain 64 MiB on low-memory systems and 256 MiB elsewhere.
 fn keep_pages() -> u32 {
     static PAGES: OnceLock<u32> = OnceLock::new();
     *PAGES.get_or_init(|| {
         let mb: u64 = std::env::var("LARP_ARENA_KEEP")
             .ok()
             .and_then(|v| v.trim().parse().ok())
-            .unwrap_or(256);
+            .unwrap_or_else(|| {
+                if crate::pipeline::total_ram_gib().is_some_and(|ram| ram <= 8) { 64 } else { 256 }
+            });
         let pages = (mb.min(1 << 20) << 20) / PAGE as u64;
         if pages > 0 {
             tracing::info!(

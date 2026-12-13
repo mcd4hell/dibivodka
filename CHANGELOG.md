@@ -1,5 +1,13 @@
 # Changelog
 
+## DibiVodka development build
+
+- Rebrand the launcher, overlay and Windows packages, and restrict updates to DibiVodka releases.
+- Add a Radeon 30 FPS preset, live P99 frame time and a repeatable memory measurement script.
+- Limit concurrent shader pipeline compiles and retained streaming pages on 8 GiB hosts.
+
+The entries below are upstream VODKA release history.
+
 ## 0.7.0 - Camera controls, background saves and experimental Radeon support
 
 ### Camera and launcher

@@ -1,16 +1,21 @@
-# VODKA
+# DibiVodka
 
-**[💬 Join VODKA on Fluxer](https://fluxer.gg/KWtkSeP9)** · **[☕ Support on Ko-fi](https://ko-fi.com/skuza)**
+**DibiVodka** is a community fork of [VODKA by skuza-oss](https://github.com/skuza-oss/vodka), a Windows x64 Xbox Series compatibility layer. This fork focuses on lower system RAM usage, Radeon presets and performance measurements that can be reproduced on the same hardware.
 
-VODKA (by **skuza**) is a high-performance standalone Windows x64 fork of `larp`, an Xbox Series compatibility layer. It runs the title from a copy you supply and focuses on pushing rendered frame rates, VRAM stability, and effortless PC setup.
+- [DibiVodka source and issues](https://github.com/mcd4hell/dibivodka)
+- [DibiVodka releases](https://github.com/mcd4hell/dibivodka/releases)
 
-**This repository and its release ZIP contain no original game files, game code, game assets, saves, caches, or proprietary SDK binaries.** Supply your own copy of the Xbox Series title. The project is independent of the game's developer and publisher. The layer uses replacement HLSL written by hand or adapted from the layer's own shader translation output. See `shaders/replace/README.md` in the source tree.
+The project is independent of the game developer and publisher. The source and packages contain no game files, assets, saves or proprietary SDK binaries. Use game files from a copy you own. The original authors, license and upstream credits are listed below.
 
-## Community & support
+## Low-memory systems
 
-- Chat, help and news: [VODKA on Fluxer](https://fluxer.gg/KWtkSeP9)
-- Support development: [Ko-fi](https://ko-fi.com/skuza)
-- Mirror (code and releases, used by the launcher when GitHub is down): [git.gtahub.st/skuza/vodka](https://git.gtahub.st/skuza/vodka)
+The **Radeon 30 FPS** preset uses Series S, FSR Balanced, reduced texture detail and no frame generation. On systems with about 8 GiB of physical RAM, DibiVodka also limits concurrent pipeline compiles and retains fewer unused streaming pages by default. Shader preparation may take longer. The launcher's P99 frame time helps identify stalls missed by average FPS.
+
+8 GiB is an experimental target. Keep the Windows pagefile system-managed and compare against upstream on the same PC, game version and save before drawing conclusions. See [the benchmark guide](docs/benchmark.md).
+
+## Upstream community
+
+The original VODKA maintains its [Fluxer server](https://fluxer.gg/KWtkSeP9) and [Ko-fi page](https://ko-fi.com/skuza). DibiVodka checks only its own GitHub Releases for updates.
 
 ## Requirements
 
@@ -22,9 +27,9 @@ VODKA (by **skuza**) is a high-performance standalone Windows x64 fork of `larp`
 
 ## Quick start
 
-For a per-user Windows installation, download `VODKA-Setup.exe` and `SHA256SUMS.txt` from the same release. Compare the installer hash using `Get-FileHash -Algorithm SHA256 .\VODKA-Setup.exe` before running it. Choose a dedicated VODKA folder.
+For a per-user Windows installation, download `DibiVodka-Setup.exe` and `SHA256SUMS.txt` from the same release. Compare the installer hash using `Get-FileHash -Algorithm SHA256 .\DibiVodka-Setup.exe` before running it. Choose a dedicated DibiVodka folder.
 
-For a portable installation, download `vodka-win64.zip` and `SHA256SUMS.txt` from the same release. Compare the listed hash with the output of `Get-FileHash -Algorithm SHA256 .\vodka-win64.zip`, then extract the ZIP to a writable folder outside your game directory.
+For a portable installation, download `dibivodka-win64.zip` and `SHA256SUMS.txt` from the same release. Compare the listed hash with the output of `Get-FileHash -Algorithm SHA256 .\dibivodka-win64.zip`, then extract the ZIP to a writable folder outside your game directory.
 
 To keep launcher settings beside the executable, create an empty file named `vodka-portable.txt` next to `vodka-launcher.exe` before first launch. Existing saves and settings stay where they are.
 
@@ -42,7 +47,7 @@ Keep `vodka-launcher.exe` beside `vodka.exe`. Start on **Play**, choose your gam
 
 To watch the opening videos, turn off **Settings → Game & Paths → Skip Intro Movies** before starting the game.
 
-**Go back to an older version** in **Settings → Game & Paths → Previous versions**. Select an eligible stable release from v0.4.15 onward, then confirm **Install and restart**. This changes the VODKA launcher and runtime together. Game files, saves and caches stay in place. Older launchers may ignore newer settings, so keep a copy of custom settings and shaders. Use **Check updates** to return to the latest release.
+**Go back to an older version** in **Settings → Game & Paths → Previous versions**. Select an eligible stable release from v0.4.15 onward, then confirm **Install and restart**. This changes the DibiVodka launcher and runtime together. Game files, saves and caches stay in place. Older launchers may ignore newer settings, so keep a copy of custom settings and shaders. Use **Check updates** to return to the latest release.
 
 ### First-person camera
 
@@ -254,7 +259,7 @@ The script builds `vodka.exe` with `-C target-cpu=x86-64-v3` and bundles it with
 
 ## License and credits
 
-VODKA is licensed under **GPL-3.0-or-later**. Third-party source retains its upstream notices. Publish each binary release alongside equivalent access to the complete corresponding source for that exact build at no additional charge, including its build scripts, shader sources, and launcher sources when applicable. See [LICENSE](LICENSE) and [GPLv3 section 6](https://www.gnu.org/licenses/gpl-3.0.html#section6).
+DibiVodka and upstream VODKA are licensed under **GPL-3.0-or-later**. Third-party source retains its upstream notices. Publish each binary release alongside equivalent access to the complete corresponding source for that exact build at no additional charge, including its build scripts, shader sources, and launcher sources when applicable. See [LICENSE](LICENSE) and [GPLv3 section 6](https://www.gnu.org/licenses/gpl-3.0.html#section6).
 
 - **VIctory**, by Marvisak and contributors, provides the original Xbox Series compatibility layer. [VIctory](https://github.com/Marvisak/VIctory).
 - **XCL**, by ivall and contributors, served as a reference for title behavior. The resulting fixes were written in VIctory's code. [XCL](https://github.com/ivall/xcl).

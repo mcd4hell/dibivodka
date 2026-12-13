@@ -451,7 +451,7 @@ static BUILD_ID: &str = concat!("VODKA-BUILD-ID:", env!("VODKA_BUILD_ID"), ";");
 
 #[cfg(windows)]
 fn window_error_message(error: &str, runtime_available: bool) -> String {
-    let mut message = format!("VODKA could not open the launcher window.\n\n{error}");
+    let mut message = format!("DibiVodka could not open the launcher window.\n\n{error}");
     if !runtime_available {
         message.push_str(
             "\n\nThe launcher uses Microsoft Edge WebView2 to display its interface. \
@@ -470,7 +470,7 @@ fn show_window_error(error: &tauri::Error) {
     let message = window_error_message(&error.to_string(), tauri::webview_version().is_ok());
     // The webview failed to open, so there is no parent window or web UI to show this error.
     unsafe {
-        let _ = MessageBoxW(None, &HSTRING::from(message), w!("VODKA Launcher"), MB_OK | MB_ICONERROR);
+        let _ = MessageBoxW(None, &HSTRING::from(message), w!("DibiVodka Launcher"), MB_OK | MB_ICONERROR);
     }
 }
 

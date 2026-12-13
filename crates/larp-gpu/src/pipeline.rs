@@ -1163,6 +1163,7 @@ mod created;
 pub(crate) mod host;
 pub(crate) mod samplers;
 mod make;
+pub(crate) use make::total_ram_gib;
 mod manifest;
 
 /// Has the blobs' writer append to the lists of the title's creations

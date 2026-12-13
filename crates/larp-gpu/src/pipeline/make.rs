@@ -2070,7 +2070,7 @@ fn memory_status() -> Option<MemoryStatusEx> {
 }
 
 /// Installed physical RAM in GiB (rounded down), or `None` if unavailable.
-fn total_ram_gib() -> Option<u64> {
+pub(crate) fn total_ram_gib() -> Option<u64> {
     memory_status().filter(|m| m.ull_total_phys > 0).map(|m| m.ull_total_phys >> 30)
 }
 
@@ -2126,6 +2126,7 @@ fn skip_glass(hash: &str, amd: bool, safe: bool, asked: Option<bool>) -> bool {
 /// background apps open do not exhaust physical RAM and thrash the pagefile, #239).
 fn memory_cap(ram_gib: Option<u64>) -> usize {
     match ram_gib {
+        Some(gb) if gb <= 8 => 2,
         Some(gb) if gb <= 16 => 4,
         Some(gb) if gb <= 24 => 6,
         Some(gb) if gb <= 32 => 8,
@@ -2619,6 +2620,8 @@ mod tests {
     fn amd_pipeline_exceptions_are_narrow_and_overridable() {
         assert_eq!(worker_limits(32, Some(128), None, true), (8, 8));
         assert_eq!(worker_limits(32, Some(128), None, false), (24, 24));
+        assert_eq!(worker_limits(12, Some(7), None, true), (2, 2));
+        assert_eq!(worker_limits(12, Some(8), None, false), (2, 2));
         assert_eq!(worker_limits(32, Some(16), None, true), (4, 4));
         assert_eq!(worker_limits(32, Some(128), Some(12), true), (12, 12));
     }

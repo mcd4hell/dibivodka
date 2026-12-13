@@ -268,6 +268,22 @@ fn parse_hex_rgb(value: &str) -> Option<[u8; 3]> {
 }
 
 impl OverlayPalette {
+    const DIBI: Self = Self {
+        bg: [0x11, 0x1c, 0x25],
+        bg_elevated: [0x18, 0x27, 0x30],
+        surface: [0x22, 0x35, 0x40],
+        surface_hover: [0x2b, 0x42, 0x4f],
+        border: [0x30, 0x47, 0x53],
+        border_strong: [0x52, 0x71, 0x7f],
+        fg: [0xec, 0xf6, 0xf5],
+        fg_muted: [0xb2, 0xc7, 0xce],
+        fg_subtle: [0x91, 0xac, 0xb5],
+        accent: [0xb7, 0xde, 0xd7],
+        ok: [0x8b, 0xd8, 0xa5],
+        warn: [0xeb, 0xc2, 0x83],
+        danger: [0xf1, 0xa0, 0xa4],
+    };
+
     const EMBER: Self = Self {
         bg: [0x0c, 0x0b, 0x0a],
         bg_elevated: [0x14, 0x12, 0x10],
@@ -366,6 +382,7 @@ impl OverlayPalette {
 
     fn from_preset(name: &str) -> Option<Self> {
         match name.trim().to_ascii_lowercase().as_str() {
+            "dibi" => Some(Self::DIBI),
             "ember" => Some(Self::EMBER),
             "obsidian" => Some(Self::OBSIDIAN),
             "paper" => Some(Self::PAPER),

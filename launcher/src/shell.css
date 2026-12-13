@@ -1,5 +1,5 @@
 /* ============================================================================
- * VODKA launcher shell: Downhill Revived's layout on VODKA's ember palette.
+ * DibiVodka launcher shell, based on VODKA and Downhill Revived.
  *
  * Loaded after style.css and layered over it. Every colour below comes from
  * the 14 theme tokens (theme.css / Palette Studio), so all presets, light ones
@@ -8,7 +8,7 @@
  *   - filled controls with no outlines, one corner radius (--r) for all of them;
  *   - big page title, label then control on hairline-separated rows;
  *   - the main action (Play / Stop) always at the end of the footer;
- *   - the italic wordmark is the only slanted thing.
+ *   - the DibiVodka wordmark anchors the sidebar.
  * Sizes are for a 1040x700 window; main.ts zooms the whole page with the window.
  * ============================================================================ */
 
@@ -192,35 +192,43 @@ select:disabled {
 
 .wordmark {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 4px 10px 26px;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 26px;
+}
+
+.wordmark-icon {
+  display: grid;
+  flex: 0 0 33px;
+  height: 33px;
+  place-items: center;
+  border-radius: 9px 9px 9px 2px;
+  background: #b7ded7;
+  color: #162c35;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+
+.wordmark-text {
+  display: grid;
+  gap: 5px;
 }
 
 .wordmark-name {
   font-family: var(--font-display);
-  font-style: italic;
   font-weight: 900;
-  font-stretch: 118%;
-  font-size: 30px;
-  line-height: 0.86;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
+  font-size: 21px;
+  line-height: 1;
+  letter-spacing: -0.04em;
   color: var(--fg);
 }
 
 .wordmark-by {
-  align-self: flex-start;
-  padding-block: 2px;
-  padding-inline: 6px 7px;
-  border-radius: 4px;
-  background: var(--accent);
-  color: var(--accent-fg);
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  line-height: 1.3;
+  color: var(--fg-muted);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.2;
 }
 
 .rail-nav {
@@ -1599,14 +1607,10 @@ html[dir="rtl"] .select-native[data-option="resolution"]:has(option:checked:not(
 
   .wordmark {
     padding: 4px 0 20px;
-    align-items: center;
+    justify-content: center;
   }
 
-  .wordmark-name {
-    font-size: 15px;
-  }
-
-  .wordmark-by,
+  .wordmark-text,
   .nav-meta {
     display: none;
   }

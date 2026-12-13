@@ -36,6 +36,29 @@ export const CORE_TOKEN_KEYS = ['bg', 'surface', 'fg', 'accent'] as const
 
 export const PALETTE_PRESETS: PalettePreset[] = [
   {
+    id: 'dibi',
+    backendPreset: 'dibi',
+    name: 'DibiVodka',
+    tagline: 'Blue slate and muted mint',
+    scheme: 'dark',
+    tokens: {
+      'bg': '#111c25',
+      'bg-elevated': '#182730',
+      'surface': '#223540',
+      'surface-hover': '#2b424f',
+      'border': '#304753',
+      'border-strong': '#52717f',
+      'fg': '#ecf6f5',
+      'fg-muted': '#b2c7ce',
+      'fg-subtle': '#91acb5',
+      'accent': '#b7ded7',
+      'accent-fg': '#162c35',
+      'ok': '#8bd8a5',
+      'warn': '#ebc283',
+      'danger': '#f1a0a4',
+    },
+  },
+  {
     id: 'ember',
     backendPreset: 'ember',
     name: 'Ember',
@@ -205,7 +228,7 @@ export function detectActivePreset(theme: Theme): PresetId {
   const found = PALETTE_PRESETS.find(
     preset => preset.id !== 'ink' && preset.backendPreset === theme.preset,
   )
-  return found ? found.id : 'ember'
+  return found ? found.id : 'dibi'
 }
 
 export function hasCustomTokenOverrides(theme: Theme): boolean {
