@@ -1,4 +1,6 @@
 export default {
+  "99% of frames were at or below this time.": "Karelerin %99’u bu sürede veya daha kısa sürede çizildi.",
+  "Apply Radeon 30 FPS Profile": "Radeon 30 FPS profilini uygula",
   "Aircraft Pitch Forward": "Burnu aşağı indir",
   "Lower the nose. Bind both pitch directions to use forward/back for throttle.": "Burnu aşağı indirir. İleri ve geri tuşlarıyla gazı ayarlamak için her iki yunuslama yönüne de tuş atayın.",
   "Aircraft Pitch Back": "Burnu yukarı kaldır",

@@ -179,6 +179,7 @@ export interface LiveTelemetry {
   startedAt: number | null
   fps: number | null
   frameMs: number | null
+  p99Ms?: number
   hasIntervalTotal?: boolean
 }
 

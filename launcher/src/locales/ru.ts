@@ -1,5 +1,7 @@
 // English keys are also the fallback strings used by the launcher.
 export default {
+  "99% of frames were at or below this time.": "99 % кадров отрисовано за это время или быстрее.",
+  "Apply Radeon 30 FPS Profile": "Применить профиль Radeon на 30 FPS",
   "Aircraft Pitch Forward": "Опустить нос",
   "Lower the nose. Bind both pitch directions to use forward/back for throttle.": "Опускает нос. Назначьте обе клавиши тангажа, чтобы управлять тягой клавишами движения вперёд и назад.",
   "Aircraft Pitch Back": "Поднять нос",

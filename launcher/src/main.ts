@@ -1,4 +1,5 @@
 import { runtimePlan, vendor } from './runtimePlan'
+import { radeon30 } from './radeon30'
 import { updateFrameMetrics } from './frameMetrics'
 import { renderMods, type ModChange, type ModList } from './mods'
 import { ShaderStats } from './shaderStats'
@@ -1063,6 +1064,11 @@ function updateHeroLiveReadout(): void {
 
   const elapsedEl = el('telemetry-elapsed')
   const fpsEl = el('telemetry-fps')
+  const tail = el('telemetry-p99')
+  if (tail) {
+    tail.hidden = telemetry.p99Ms == null
+    tail.textContent = telemetry.p99Ms == null ? '' : `P99 · ${telemetry.p99Ms.toFixed(1)} ${t('ms')}`
+  }
   const msEl = el('telemetry-ms')
   if (elapsedEl) {
     elapsedEl.textContent = telemetry.startedAt ? formatDuration(Date.now() - telemetry.startedAt) : '00:00'
@@ -1385,6 +1391,7 @@ function renderPlay(): string {
         <div class="live-stat">
           <span class="live-stat-label">${tx('Frame time')}</span>
           <span class="live-stat-val" id="telemetry-ms">—</span>
+          <span class="live-stat-label" id="telemetry-p99" title="${tx('99% of frames were at or below this time.')}" hidden></span>
         </div>
         <div class="live-stat">
           <span class="live-stat-label">${tx('Session')}</span>
@@ -1684,6 +1691,8 @@ function renderUpscalingCallout(): string {
   const stack = dlssFgStackState()
 
   if (!nvidia) {
+    const profile = vendor(hardware) === 'amd' ? radeon30(hardware?.vramBytes ?? null, settingValue('texture_detail')) : null
+    const detail = profile?.texture_detail === '2 levels down' ? '−2' : '−1'
     return `
       <div class="callout" role="note">
         <div class="callout-body">
@@ -1693,6 +1702,9 @@ function renderUpscalingCallout(): string {
           </p>
         </div>
         <div class="callout-actions">
+          ${profile ? `<button type="button" class="btn sm" data-action="radeon-30"
+            title="Series S · FSR ${tx('Balanced')} · ${tx('Texture Detail')} ${detail} · ${tx('Frame generation')} ${tx('Off')}"
+            ${process?.active || !config.paths.dataDir ? 'disabled' : ''}>${tx('Apply Radeon 30 FPS Profile')}</button>` : ''}
           <button type="button" class="btn sm primary" data-action="apply-best-preset">${tx('Apply FSR 2× Setup')}</button>
         </div>
       </div>`
@@ -3917,6 +3929,19 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
         inp.focus()
       }
       drawSettingsTabContent()
+      break
+    }
+    case 'radeon-30': {
+      if (vendor(hardware) !== 'amd' || process?.active || !config.paths.dataDir) break
+      const profile = radeon30(hardware?.vramBytes ?? null, settingValue('texture_detail'))
+      if (config.launch.console !== 'series-s') {
+        config.launch.console = 'series-s'
+        await saveConfig()
+      }
+      Object.assign(pendingSettingWrites, profile)
+      Object.assign(values, profile)
+      await flushSettingWrites('Radeon · 30 FPS')
+      refreshSettingsViewPreservingFocus()
       break
     }
     case 'apply-best-preset':

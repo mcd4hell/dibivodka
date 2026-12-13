@@ -1,6 +1,8 @@
 // Full Korean (ko) launcher translations for VODKA.
 // English source text is the fallback and the lookup key. Keep numbered placeholders ({0}, {1}, ...) intact.
 export default {
+  "99% of frames were at or below this time.": "프레임의 99%가 이 시간 이내에 렌더링되었습니다.",
+  "Apply Radeon 30 FPS Profile": "Radeon 30 FPS 프로필 적용",
   "Aircraft Pitch Forward": "기수 내리기",
   "Lower the nose. Bind both pitch directions to use forward/back for throttle.": "기수를 내립니다. 두 피치 방향에 모두 키를 지정하면 전진과 후진 키로 추력을 조절합니다.",
   "Aircraft Pitch Back": "기수 올리기",

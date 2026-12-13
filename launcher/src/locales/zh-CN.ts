@@ -1,5 +1,7 @@
 // Simplified Chinese launcher translations — originally contributed by @megumiss (PR #137).
 export default {
+  "99% of frames were at or below this time.": "99% 的帧在此时间内渲染完成。",
+  "Apply Radeon 30 FPS Profile": "应用 Radeon 30 FPS 配置",
   "Aircraft Pitch Forward": "机头下俯",
   "Lower the nose. Bind both pitch directions to use forward/back for throttle.": "压低机头。为两个俯仰方向都绑定按键后，即可用前进和后退键控制油门。",
   "Aircraft Pitch Back": "机头上仰",

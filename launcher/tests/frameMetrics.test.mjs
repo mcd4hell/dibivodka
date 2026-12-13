@@ -32,3 +32,13 @@ test('a cap or invalid count cannot change either reading', () => {
   }
   assert.deepEqual(stats, session())
 })
+
+test('P99 uses the frame distribution, ignoring frame-to-frame changes', () => {
+  const stats = session()
+  const distribution = 'times between presents over 100 frames: shortest 12.0 ms, median 15.0, 95th percentile 32.0, 99th 48.7, longest 95.0; change from one to the next: median 1.0 ms, 95th percentile 4.0, largest 20.0; total interval 2000000 us'
+  assert.ok(updateFrameMetrics(stats, distribution))
+  assert.equal(stats.p99Ms, 48.7)
+  assert.equal(stats.frameMs, 20)
+  assert.ok(updateFrameMetrics(stats, report(100, 2000000)))
+  assert.equal(stats.p99Ms, undefined)
+})

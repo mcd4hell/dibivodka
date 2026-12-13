@@ -1,4 +1,6 @@
 export default {
+  "99% of frames were at or below this time.": "استغرق عرض 99٪ من الإطارات هذه المدة أو أقل.",
+  "Apply Radeon 30 FPS Profile": "تطبيق إعداد Radeon بمعدل 30 إطارًا في الثانية",
   "Aircraft Pitch Forward": "خفض مقدمة الطائرة",
   "Lower the nose. Bind both pitch directions to use forward/back for throttle.": "اخفض مقدمة الطائرة. عيّن مفتاحين للتحكم في الميل لاستخدام مفتاحي التقدم والتراجع للتحكم في الدفع.",
   "Aircraft Pitch Back": "رفع مقدمة الطائرة",

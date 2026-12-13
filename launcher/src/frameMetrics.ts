@@ -10,6 +10,11 @@ export function updateFrameMetrics(stats: LiveTelemetry, text: string): boolean 
     if (!Number.isSafeInteger(frames) || !Number.isSafeInteger(us) || frames <= 0 || us <= 0) return false
     stats.fps = frames * 1e6 / us
     stats.frameMs = us / (frames * 1000)
+    // Match the frame distribution, never the following frame-to-frame deltas.
+    const tail = report[0].split(';', 1)[0].match(/\b99th (\d+(?:\.\d+)?), longest\b/)
+    const p99 = Number(tail?.[1])
+    if (Number.isFinite(p99) && p99 > 0) stats.p99Ms = p99
+    else delete stats.p99Ms
     stats.hasIntervalTotal = true
     return true
   }
