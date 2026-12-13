@@ -43,10 +43,16 @@ while ($nextSample -lt $Seconds) {
 
     if ($SystemOnly -or $process) {
         $memory = Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory
+        $privateRam = $null
+        $privateCommit = $null
+        if ($process) {
+            $privateRam = [math]::Round($process.WorkingSetPrivate / 1MB, 1)
+            $privateCommit = [math]::Round($process.PrivateBytes / 1MB, 1)
+        }
         $rows.Add([pscustomobject]@{
             ElapsedSeconds       = [math]::Round($timer.Elapsed.TotalSeconds, 2)
-            PrivateWorkingSetMiB = if ($process) { [math]::Round($process.WorkingSetPrivate / 1MB, 1) }
-            PrivateCommitMiB     = if ($process) { [math]::Round($process.PrivateBytes / 1MB, 1) }
+            PrivateWorkingSetMiB = $privateRam
+            PrivateCommitMiB     = $privateCommit
             AvailableRamMiB      = $memory.AvailableMBytes
             CommitHeadroomMiB    = [math]::Round(($memory.CommitLimit - $memory.CommittedBytes) / 1MB, 1)
             PagesInputPerSecond  = $memory.PagesInputPersec
@@ -68,8 +74,10 @@ $rows | Export-Csv @csvOptions
 $sortedRam = @($rows.AvailableRamMiB | Sort-Object)
 $midLow = [int][math]::Floor(($rows.Count - 1) / 2)
 $midHigh = [int][math]::Floor($rows.Count / 2)
+$scopeLabel = 'System'
+if ($target) { $scopeLabel = $target.ProcessName }
 $summary = [ordered]@{
-    Scope                  = if ($target) { $target.ProcessName } else { 'System' }
+    Scope                  = $scopeLabel
     Samples                = $rows.Count
     ElapsedSeconds         = [math]::Round($timer.Elapsed.TotalSeconds, 1)
     MinAvailableRamMiB     = ($rows | Measure-Object AvailableRamMiB -Minimum).Minimum
